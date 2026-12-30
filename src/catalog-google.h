@@ -1,0 +1,73 @@
+/* catalog-google.h — what Google Hub offers. Same fields as catalog-ai.h;
+   here every entry has a group, and each group is one submenu. */
+#define APP_NAME      L"Google Hub"
+#define RUN_NAME      L"AchmaGoogleHubTray"
+#define WND_CLASS     L"AchmaGoogleHubTray.Main"
+#define MUTEX_NAME    L"Local\\AchmaGoogleHubTray.Single"
+#define INI_NAME      L"google-hub-tray.ini"
+#define DEFAULT_ID    L"gemini"
+#define HOTKEY_VK     'G'
+#define HOTKEY_TEXT   L"Ctrl+Alt+G"
+#define LIST_LABEL    L"My links"
+#define WORD_ONE      L"app"
+#define WORD_MANY     L"links"
+#define CUSTOM_EX1    L"; Shared with me"
+#define CUSTOM_URL1   L"https://drive.google.com/drive/shared-with-me"
+
+#define G_ASK  L"Ask && research"
+#define G_MAKE L"Create"
+#define G_DEV  L"Build && code"
+#define G_WORK L"Workspace"
+#define G_LIFE L"Everyday"
+#define G_ACC  L"Account"
+#define ANTIGRAVITY_EXE L"%LOCALAPPDATA%\\Programs\\antigravity\\Antigravity.exe"
+#define BLUE   RGB(0x42,0x85,0xf4)
+#define RED    RGB(0xea,0x43,0x35)
+#define YELLOW RGB(0xf0,0xa0,0x00)
+#define GREEN  RGB(0x34,0xa8,0x53)
+#define PURPLE RGB(0x94,0x5c,0xe0)
+#define GREY   RGB(0x5f,0x63,0x68)
+
+static const Builtin BUILTIN[] = {
+ {L"gemini",     L"Gemini",          L"", G_ASK,  L"https://gemini.google.com/",          NULL, BLUE,   TRUE },
+ {L"notebook",   L"Gemini Notebook", L"formerly NotebookLM", G_ASK, L"https://notebook.google.com/", NULL, GREY, TRUE },
+ {L"aimode",     L"Search AI Mode",  L"", G_ASK,  L"https://www.google.com/ai",           NULL, BLUE,   FALSE},
+ {L"scholar",    L"Scholar",         L"", G_ASK,  L"https://scholar.google.com/",         NULL, BLUE,   FALSE},
+
+ {L"flow",       L"Flow",            L"video && images", G_MAKE, L"https://flow.google.com/", NULL, RED, TRUE },
+ {L"flowmusic",  L"Flow Music",      L"", G_MAKE, L"https://www.flowmusic.app/",          NULL, PURPLE, FALSE},
+ {L"pics",       L"Pics",            L"", G_MAKE, L"https://pics.google.com/",            NULL, YELLOW, FALSE},
+ {L"vids",       L"Vids",            L"", G_MAKE, L"https://docs.google.com/videos",      NULL, PURPLE, FALSE},
+ {L"pomelli",    L"Pomelli",         L"", G_MAKE, L"https://labs.google.com/pomelli/about/", NULL, GREEN, FALSE},
+ {L"labs",       L"Google Labs",     L"all experiments", G_MAKE, L"https://labs.google/", NULL, GREY,   FALSE},
+
+ {L"antigravity",     L"Antigravity",               L"web",     G_DEV, L"https://antigravity.google.com/", NULL, GREEN, TRUE },
+ {L"antigravity-app", L"Antigravity (desktop app)", L"",        G_DEV, L"https://antigravity.google/", ANTIGRAVITY_EXE, GREEN, FALSE},
+ {L"antigravity-doc", L"Antigravity docs",          L"",        G_DEV, L"https://antigravity.google/docs/getting-started/", NULL, GREY, FALSE},
+ {L"aistudio",   L"AI Studio",       L"", G_DEV,  L"https://aistudio.google.com/",        NULL, BLUE,   TRUE },
+ {L"colab",      L"Colab",           L"", G_DEV,  L"https://colab.research.google.com/",  NULL, YELLOW, FALSE},
+ {L"stitch",     L"Stitch",          L"", G_DEV,  L"https://stitch.google.com/",          NULL, PURPLE, FALSE},
+ {L"jules",      L"Jules",           L"", G_DEV,  L"https://jules.google.com/",           NULL, PURPLE, FALSE},
+ {L"devprogram", L"Developer Program", L"", G_DEV, L"https://developers.google.com/program", NULL, RED,  FALSE},
+
+ {L"gmail",      L"Gmail",           L"", G_WORK, L"https://mail.google.com/",            NULL, RED,    TRUE },
+ {L"drive",      L"Drive",           L"", G_WORK, L"https://drive.google.com/",           NULL, GREEN,  TRUE },
+ {L"calendar",   L"Calendar",        L"", G_WORK, L"https://calendar.google.com/",        NULL, BLUE,   FALSE},
+ {L"docs",       L"Docs",            L"", G_WORK, L"https://docs.google.com/document/",   NULL, BLUE,   FALSE},
+ {L"sheets",     L"Sheets",          L"", G_WORK, L"https://sheets.google.com/",          NULL, GREEN,  FALSE},
+ {L"slides",     L"Slides",          L"", G_WORK, L"https://slides.google.com/",          NULL, YELLOW, FALSE},
+ {L"forms",      L"Forms",           L"", G_WORK, L"https://forms.google.com/",           NULL, PURPLE, FALSE},
+ {L"keep",       L"Keep",            L"", G_WORK, L"https://keep.google.com/",            NULL, YELLOW, FALSE},
+ {L"meet",       L"Meet",            L"", G_WORK, L"https://meet.google.com/",            NULL, GREEN,  FALSE},
+
+ {L"search",     L"Google Search",   L"", G_LIFE, L"https://www.google.com/",             NULL, BLUE,   FALSE},
+ {L"photos",     L"Photos",          L"", G_LIFE, L"https://photos.google.com/",          NULL, RED,    FALSE},
+ {L"maps",       L"Maps",            L"", G_LIFE, L"https://maps.google.com/",            NULL, GREEN,  FALSE},
+ {L"earth",      L"Earth",           L"", G_LIFE, L"https://earth.google.com/web/",       NULL, BLUE,   FALSE},
+ {L"translate",  L"Translate",       L"", G_LIFE, L"https://translate.google.com/",       NULL, BLUE,   FALSE},
+ {L"youtube",    L"YouTube",         L"", G_LIFE, L"https://www.youtube.com/",            NULL, RED,    FALSE},
+
+ {L"account",    L"Google Account",  L"", G_ACC,  L"https://myaccount.google.com/",       NULL, GREY,   FALSE},
+ {L"one",        L"Google One",      L"plan && storage", G_ACC, L"https://one.google.com/", NULL, BLUE,  FALSE},
+ {L"passwords",  L"Password Manager", L"", G_ACC, L"https://passwords.google.com/",       NULL, GREY,   FALSE},
+};
