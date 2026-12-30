@@ -260,25 +260,9 @@ static void MakeMenuBitmaps(void) {
 }
 
 #ifdef GOOGLE_HUB
-/* Four dots in a dark tile, an app grid. Deliberately not Google's logo. */
+/* The icon in the .ico file, at the exact size the tray wants. */
 static HICON MakeTrayIcon(int size) {
-    Bitmap b(size, size, PixelFormat32bppARGB);
-    Graphics g(&b);
-    g.SetSmoothingMode(SmoothingModeAntiAlias);
-    g.Clear(Color(0, 0, 0, 0));
-    float z = (float)size, d = z * 0.30f, a = z * 0.16f, c = z * 0.54f;
-    GraphicsPath p;
-    RoundRectPath(p, 0.5f, 0.5f, z - 1, z - 1, z * 0.24f);
-    SolidBrush bg(Color(255, 0x1D, 0x24, 0x30));
-    g.FillPath(&bg, &p);
-    const COLORREF col[4] = { BLUE, RED, YELLOW, GREEN };
-    for (int i = 0; i < 4; i++) {
-        SolidBrush br(Color(255, GetRValue(col[i]), GetGValue(col[i]), GetBValue(col[i])));
-        g.FillEllipse(&br, i & 1 ? c : a, i & 2 ? c : a, d, d);
-    }
-    HICON ic = NULL;
-    b.GetHICON(&ic);
-    return ic;
+    return (HICON)LoadImageW(G.inst, MAKEINTRESOURCEW(IDI_APP), IMAGE_ICON, size, size, 0);
 }
 #else
 /* The tray icon: violet→blue tile with a four-point spark (the hub's ✦). */

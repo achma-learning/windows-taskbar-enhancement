@@ -79,3 +79,7 @@ sudo apt install g++-mingw-w64-i686 nsis
 
 To add a site to a hub, edit `src/catalog-ai.h` or `src/catalog-google.h`.
 Settings are plain text files in `%APPDATA%\AchmaTray`.
+
+The Google Hub icon is [Google_Favicon_2025.svg](https://commons.wikimedia.org/wiki/File:Google_Favicon_2025.svg)
+from Wikimedia Commons. It is a trademark of Google; this project is not
+affiliated with Google.

@@ -79,12 +79,13 @@ def _tile(n, border=LINE2):
 
 
 def google(n):
-    z, im, d = _tile(n)
-    cols = [(0x42, 0x85, 0xf4), (0xea, 0x43, 0x35), (0xf0, 0xa0, 0x00), (0x34, 0xa8, 0x53)]
-    for i, c in enumerate(cols):
-        x, y = (0.54 if i & 1 else 0.16) * z, (0.54 if i & 2 else 0.16) * z
-        d.ellipse([x, y, x + 0.30 * z, y + 0.30 * z], fill=c + (255,))
-    return im.resize((n, n), Image.LANCZOS)
+    """Google_Favicon_2025.svg from Wikimedia Commons, rendered to google-source.png."""
+    src = Image.open(os.path.join(HERE, "icons", "google-source.png")).convert("RGBA")
+    h = n - 2 * round(n * 0.03)
+    w = round(src.width * h / src.height)
+    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    im.paste(src.resize((w, h), Image.LANCZOS), ((n - w) // 2, (n - h) // 2))
+    return im
 
 
 def jail(n):
