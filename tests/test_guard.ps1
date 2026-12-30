@@ -12,19 +12,19 @@ function Check($name, $ok) { if ($ok) { "ok    $name" } else { "FAIL  $name"; $s
 function Send($c) { (& $guard --send $c) -join '' }
 function Field($r, $k) { if ($r -match " $k=(\d+)") { [int]$Matches[1] } else { -1 } }
 function HostsHash { (Get-FileHash $hosts).Hash }
-function Fw { (Get-NetFirewallProfile | Sort-Object Name | ForEach-Object { "$($_.Name)/$($_.Enabled)/$($_.AllowInboundRules)" }) -join ' ' }
+function FirewallState { (Get-NetFirewallProfile | Sort-Object Name | ForEach-Object { "$($_.Name)/$($_.Enabled)/$($_.AllowInboundRules)" }) -join ' ' }
 function Online($url) { curl.exe -s -o NUL -m 8 $url; $LASTEXITCODE -eq 0 }
 function WaitFor($sec, [scriptblock]$t) { $e = (Get-Date).AddSeconds($sec); while ((Get-Date) -lt $e) { if (& $t) { return $true }; Start-Sleep -Milliseconds 500 }; $false }
 
-$h0 = HostsHash; $f0 = Fw
-"before: $f0"
+$h0 = HostsHash; $f0 = FirewallState
+Check "firewall state is readable: $f0" ($f0 -match "Domain/.+Private/.+Public/")
 $p = Start-Process $Setup '/S' -Wait -PassThru
 Check 'installer exit code' ($p.ExitCode -eq 0)
 Check 'service runs, starts at boot' ((Get-Service AchmaGuard).Status -eq 'Running' -and (Get-Service AchmaGuard).StartType -eq 'Automatic')
 $run = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 foreach ($n in 'AchmaPrayerTray','AchmaAIHubTray','AchmaGoogleHubTray','AchmaJailTray','AchmaCageTray') { Check "starts at login: $n" ($run.$n -like "*$dir*") }
 Check 'status' ((Send 'STATUS') -match '^OK jail=0 .*keys=2 .*cage=0')
-Check 'installing changed nothing' ((HostsHash) -eq $h0 -and (Fw) -eq $f0)
+Check 'installing changed nothing' ((HostsHash) -eq $h0 -and (FirewallState) -eq $f0)
 $acl = (Get-Acl "$env:ProgramData\AchmaGuard").Access | Where-Object { $_.IdentityReference -match 'Users' -and $_.FileSystemRights -match 'Write|Modify|Full' }
 Check 'state folder not writable by users' (-not $acl)
 
@@ -54,7 +54,7 @@ Check 'outgoing still works' (Online 'https://www.wikipedia.org')
 Check 'both end by themselves' (WaitFor 75 { $s = Send 'STATUS'; (Field $s 'jail') -eq 0 -and (Field $s 'cage') -eq 0 })
 Check 'not early' (((Get-Date) - $t0).TotalSeconds -ge 58)
 Check 'hosts file is byte-identical again' ((HostsHash) -eq $h0)
-Check 'firewall is as before' ((Fw) -eq $f0)
+Check 'firewall is as before' ((FirewallState) -eq $f0)
 Check 'youtube back' (Online 'https://www.youtube.com')
 
 $null = Send 'JAIL 10 youtube.com'
@@ -86,7 +86,7 @@ try {
     Check 'a connection opened before is cut too' ($got -eq 0)
     Check 'the service still answers while cut off' ((Field (Send 'STATUS') 'cage') -eq 2)
 } finally { $r = Send 'CAGE OFF 0' }
-Check 'lifted' ((Field $r 'cage') -eq 0 -and (Fw) -eq $f0 -and (WaitFor 30 { Online 'https://www.wikipedia.org' }))
+Check 'lifted' ((Field $r 'cage') -eq 0 -and (FirewallState) -eq $f0 -and (WaitFor 30 { Online 'https://www.wikipedia.org' }))
 Check 'no rule left' (-not (Get-NetFirewallRule -DisplayName 'Achma Faraday*' -ErrorAction SilentlyContinue))
 
 '--- uninstall while locked and caged'
@@ -95,6 +95,6 @@ $p = Start-Process "$dir\uninstall.exe" "/S _?=$dir" -Wait -PassThru
 Check 'uninstaller exit code' ($p.ExitCode -eq 0)
 Check 'service gone' (-not (Get-Service AchmaGuard -ErrorAction SilentlyContinue))
 Check 'sites unblocked' ((Get-Content $hosts -Raw) -notmatch 'youtube|Achma')
-Check 'firewall as before' ((Fw) -eq $f0)
+Check 'firewall as before' ((FirewallState) -eq $f0)
 Check 'login entries gone' (-not (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').AchmaJailTray)
 if ($script:bad) { "$script:bad FAILED"; exit 1 } else { 'all passed' }
