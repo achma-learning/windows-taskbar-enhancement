@@ -43,7 +43,9 @@ $t0 = Get-Date
 $r = Send 'JAIL 1 youtube.com,example.org'
 Check "locked: $r" ((Field $r 'jail') -in 55..60)
 Check 'youtube blocked' (-not (Online 'https://www.youtube.com'))
-Check 'resolves to nowhere, v4 and v6' (-not ([Net.Dns]::GetHostAddresses('www.youtube.com') | Where-Object { "$_" -notin '0.0.0.0','::' }))
+# blocked names either resolve to the null address or, as here, to nothing at all
+$ips = try { [Net.Dns]::GetHostAddresses('www.youtube.com') | ForEach-Object { "$_" } } catch { @() }
+Check "resolves to nowhere, v4 and v6 [$ips]" (-not ($ips | Where-Object { $_ -notin '0.0.0.0','::' }))
 Check 'other sites still work' (Online 'https://www.wikipedia.org')
 $c = Send 'CAGE INBOUND 1'
 Check "cage inbound: $c" ((Field $c 'cage') -eq 1)
