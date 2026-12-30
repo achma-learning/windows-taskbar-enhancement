@@ -1,0 +1,50 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq g++-mingw-w64-i686 nsis
+      - run: ./build.sh installer
+      - name: unit tests
+        run: |
+          g++ -std=c++17 -Wall -fsanitize=address,undefined tests/test_core.cpp -o build/test_core && build/test_core
+          sh tests/check_times.sh
+      - name: nothing newer than Windows 7 is imported
+        run: |
+          for f in build/*.exe; do case $f in *Setup*) continue;; esac
+            i686-w64-mingw32-objdump -p "$f" | grep 'DLL Name' | sort -u
+            ! i686-w64-mingw32-objdump -p "$f" | grep -iE 'DLL Name: (api-ms|ucrt|vcruntime)'
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AchmaTaskbar
+          path: build/*.exe
+  test:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: AchmaTaskbar, path: build }
+      - shell: pwsh
+        run: ./tests/test_guard.ps1
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: AchmaTaskbar, path: build }
+      - run: gh release create "$GITHUB_REF_NAME" build/AchmaTaskbar-Setup.exe -R "$GITHUB_REPOSITORY" --generate-notes
+        env: { GH_TOKEN: '${{ github.token }}' }
