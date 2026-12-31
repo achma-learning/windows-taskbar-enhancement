@@ -63,6 +63,7 @@ Var IconKey
 
 !define MUI_ICON "..\src\icons\prayer-tray.ico"
 !define MUI_UNICON "..\src\icons\prayer-tray.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "banner.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "${NAME}"
 !define MUI_WELCOMEPAGE_TEXT "$Text"
@@ -419,6 +420,10 @@ Function PlacePage
   Pop $0
   StrCpy $8 28
   !insertmacro EachApp PlaceBox
+  ${If} $Modify == 1      ; no folder page after this one
+    GetDlgItem $0 $HWNDPARENT 1
+    SendMessage $0 ${WM_SETTEXT} 0 "STR:Install"
+  ${EndIf}
   nsDialogs::Show
 FunctionEnd
 Function PlaceLeave

@@ -127,7 +127,18 @@ def save(draw, name):
     print("wrote", path)
 
 
+def banner(path):
+    """The picture beside the installer's first and last page."""
+    im = Image.new("RGB", (328, 628), INK3)
+    for i, draw in enumerate((prayer, aihub, google, keyboard, jail, cage)):
+        ic = draw(96)
+        im.paste(ic, (48 + 136 * (i % 2), 114 + 152 * (i // 2)), ic)
+    im.resize((164, 314), Image.LANCZOS).save(path)
+    print("wrote", path)
+
+
 if __name__ == "__main__":
+    banner(os.path.join(HERE, "..", "installer", "banner.bmp"))
     save(prayer, "prayer-tray.ico")
     save(aihub, "ai-hub-tray.ico")
     save(google, "google-hub-tray.ico")

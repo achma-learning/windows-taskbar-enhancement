@@ -40,4 +40,4 @@ one cage-tray       cage-tray     -mwindows & pids="$pids $!"
 one keyboard-tray keyboard-tray -mwindows & pids="$pids $!"
 one achma-guard     guard         -mconsole & pids="$pids $!"
 for p in $pids; do wait "$p"; done
-[ "${1:-}" != installer ] || { sh installer/get-nohboard.sh && ${MAKENSIS:-makensis} -V2 installer/setup.nsi; }
+[ "${1:-}" != installer ] || { sh installer/get-nohboard.sh && ${MAKENSIS:-makensis} -V2 -INPUTCHARSET UTF8 installer/setup.nsi; }

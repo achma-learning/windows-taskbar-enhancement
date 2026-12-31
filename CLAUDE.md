@@ -11,6 +11,14 @@
 - `prayTimes()` in `pages/start-dock.html` and `namespace pt` must agree: `sh tests/check_times.sh`.
 - `installer/setup.nsi` is for new installs and for changing one; `EachApp` is the one list of icons.
   Do not name an NSIS macro parameter like a define (`run`, `do`): names ignore case.
+- Two scenarios to keep working: a new PC (guide, all ticked, folder page) and an existing install
+  (current icons ticked, no folder page, `Choose icons` / Modify runs the kept copy of the setup).
+  Laptop Jail cannot be removed while a lock runs. Icon visibility is `IsPromoted` in
+  `HKCU\Control Panel\NotifyIconSettings` (Windows 11, undocumented).
+- CI runs the setup silently, so look at the pages by hand after changing them.
+- New icon: source + `.rc`, `make-icons.py`, `build.sh`, `EachApp` + section + description in
+  `setup.nsi`, `$all` in `tests/test_setup.ps1`, README table.
+- `src/keyboard-tray.cpp` only finds, starts and closes NohBoard; it never changes its files.
 - NohBoard is packed as its own Setup.exe, pinned by checksum in `installer/get-nohboard.sh`.
 - `tests/test_guard.ps1` and `tests/test_setup.ps1` change the real PC. CI only.
 - Release: bump versions (`installer/setup.nsi`, `src/*.rc`), then push a `v*` tag.
