@@ -70,10 +70,21 @@ SOURCES = {
     "youtube": "https://www.gstatic.com/marketing-cms/assets/images/58/3f/ac28ee8b450e9e21be9d1626708a/youtube.png=s96",
     "ytkids": "https://www.gstatic.com/marketing-cms/assets/images/d9/70/dedb49224671be7a5808da380c90/youtubekids.png=s96",
     "ytmusic": "https://www.gstatic.com/marketing-cms/assets/images/0f/da/a0bda4234aa4920d5d436fd55ad6/youtubemusic.png=s96",
+    "alphafold": "https://www.gstatic.com/images/branding/productlogos/google_deepmind/v3/web-96dp/logo_google_deepmind_color_2x_web_96dp.png",
+    "pubmed": "https://cdn.ncbi.nlm.nih.gov/coreutils/nwds/img/favicons/favicon-192.png",
+    "patents": "https://www.gstatic.com/images/branding/productlogos/patents/v7/web-96dp/logo_patents_color_2x_web_96dp.png",
+    "illuminate": "https://www.gstatic.com/roma/assets/favicon.png",
+    "learnabout": "https://www.gstatic.com/education/tmx/images/icons/learn-about-x.png",
+    "codelabs": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/codelabs/images/touchicon-180.png",
+    "codewiki": "https://assets.codewiki.google/favicon.ico",
+    "appsscript": "https://www.gstatic.com/images/branding/productlogos/apps_script/v10/web-96dp/logo_apps_script_color_2x_web_96dp.png",
+    "cloud": "https://www.gstatic.com/images/branding/productlogos/google_cloud/v8/web-96dp/logo_google_cloud_color_2x_web_96dp.png",
+    "firebase": "https://www.gstatic.com/images/branding/productlogos/firebase/v9/web-96dp/logo_firebase_color_2x_web_96dp.png",
 }
 # catalogue ids that share a picture
-SAME = {"search": ["account", "aimode", "store", "pay"], "antigravity": ["antigravity-app", "antigravity-doc"],
-        "notebook": ["notebooklm"], "pics": ["googlepics"], "vids": ["googlevids"]}
+SAME = {"search": ["account", "aimode", "store", "pay", "datasets", "skills"], "antigravity": ["antigravity-app", "antigravity-doc"],
+        "scholar": ["scholar-lib", "scholar-alerts"], "labs": ["labs-science"], "cloud": ["cloudshell"],
+        "aistudio": ["gemini-api"], "notebook": ["notebooklm"], "pics": ["googlepics"], "vids": ["googlevids"]}
 CELL, COLS = 64, 10
 HERE = os.path.dirname(os.path.abspath(__file__))
 

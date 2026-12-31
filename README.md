@@ -19,7 +19,7 @@ stay visible and which wait under the `^` arrow.
 |---|---|---|
 | **Prayer Spine** | Moroccan prayer times, weather, reminders | |
 | **AI Hub** | AI assistants, with a Google AI submenu | Ctrl+Alt+A |
-| **Google Hub** | 68 Google apps with their own icons: AI, Workspace, everyday, YouTube and Play | Ctrl+Alt+G |
+| **Google Hub** | 84 links with their own icons, arranged for medical research, study, organising and coding | Ctrl+Alt+G |
 | **Keyboard** | Opens and closes [NohBoard](https://github.com/achma-learning/NohBoard-by-achma), which shows the keys you press | |
 | **Laptop Jail** | Locks distracting sites for a time you choose | |
 | **Faraday Cage** | Blocks incoming, or all, connections | |

@@ -32,15 +32,16 @@ jobs:
     needs: build
     runs-on: windows-latest
     timeout-minutes: 20
+    strategy:           # independent: each gets its own clean machine
+      fail-fast: false
+      matrix: { script: [test_setup, test_guard] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: AchmaTaskbar, path: build }
       - shell: pwsh
-        run: ./tests/test_setup.ps1
+        run: ./tests/${{ matrix.script }}.ps1
         env: { GH_TOKEN: '${{ github.token }}' }
-      - shell: pwsh
-        run: ./tests/test_guard.ps1
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [build, test]

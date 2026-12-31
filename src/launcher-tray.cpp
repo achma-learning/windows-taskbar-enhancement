@@ -380,8 +380,16 @@ static void ShowLauncher(POINT pt) {
     HMENU m = CreatePopupMenu();
     int d = FindService(G.def);
     BOOL anyFav = FALSE;
+#ifdef GOOGLE_HUB
+    const wchar_t *last = NULL;
+#endif
     for (int i = 0; i < g_nsvc; i++) {
         if (!g_svc[i].fav) continue;
+#ifdef GOOGLE_HUB   /* a line where the next group starts */
+        const wchar_t *gr = g_svc[i].group;
+        if (anyFav && gr != last && !(gr && last && !wcscmp(gr, last))) AppendMenuW(m, MF_SEPARATOR, 0, NULL);
+        last = gr;
+#endif
         AddItem(m, ID_LAUNCH0 + i, g_svc[i].name, i, i == d ? MFS_DEFAULT : 0);
         anyFav = TRUE;
     }

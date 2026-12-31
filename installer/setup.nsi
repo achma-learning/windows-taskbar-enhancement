@@ -22,7 +22,7 @@ ManifestDPIAware true
 !include "StrFunc.nsh"
 ${StrStr}
 !define NAME "Achma Taskbar"
-!define VERSION "2.3.0"
+!define VERSION "2.4.0"
 !define SETUP "AchmaTaskbar-Setup.exe"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AchmaTaskbar"
 !define RUN   "Software\Microsoft\Windows\CurrentVersion\Run"

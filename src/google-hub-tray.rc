@@ -6,8 +6,8 @@ IDR_GICONS RCDATA "icons/google-apps.png"
 1         24      "app.manifest"   /* RT_MANIFEST, CREATEPROCESS_MANIFEST_RESOURCE_ID */
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION     2,3,0,0
-PRODUCTVERSION  2,3,0,0
+FILEVERSION     2,4,0,0
+PRODUCTVERSION  2,4,0,0
 FILEOS          VOS_NT_WINDOWS32
 FILETYPE        VFT_APP
 BEGIN
@@ -17,11 +17,11 @@ BEGIN
     BEGIN
       VALUE "CompanyName",      "achma-learning"
       VALUE "FileDescription",  "Google Hub - Google and Google AI apps in the tray"
-      VALUE "FileVersion",      "2.3.0"
+      VALUE "FileVersion",      "2.4.0"
       VALUE "InternalName",     "google-hub-tray"
       VALUE "OriginalFilename", "google-hub-tray.exe"
       VALUE "ProductName",      "Achma Taskbar"
-      VALUE "ProductVersion",   "2.3.0"
+      VALUE "ProductVersion",   "2.4.0"
     END
   END
   BLOCK "VarFileInfo"
