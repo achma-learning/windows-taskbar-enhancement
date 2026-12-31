@@ -1,5 +1,6 @@
-/* Unit tests for guard-core.h. No admin rights, no system file touched. */
+/* Unit tests for guard-core.h and version.h. No admin rights, no system file touched. */
 #include "../src/guard-core.h"
+#include "../src/version.h"
 #include <stdio.h>
 static int bad;
 #define CHECK(x) do { if (!(x)) { printf("FAIL line %d: %s\n", __LINE__, #x); bad++; } } while (0)
@@ -25,6 +26,22 @@ int main() {
         CHECK(StripBlock(cut + "9.9.9.9 keep\r\n").find("9.9.9.9 keep") != string::npos);
         CHECK(StripBlock(cut).find("youtube") == string::npos);
     }
+    CHECK(CompareVersions("1.8.0", "v1.8.0") == 0); CHECK(CompareVersions("1.8", "1.8.0") == 0);
+    CHECK(CompareVersions("1.9.0", "1.10.0") < 0); CHECK(CompareVersions("2.0", "1.99.9") > 0);
+    CHECK(CompareVersions("", "0.0.1") < 0);
+    const char *files = "https://github.com/o/r/releases/download/";
+    const string sha(64, 'a'), other(64, 'b');
+    auto rel = [&](string tag, string dig, string base) {
+        return "{\"url\": \"x\",\"tag_name\": \"" + tag + "\",\"assets\":[{\"digest\":null,\"browser_download_url\":\"" + base + tag + "/old-Setup.exe\"},"
+               "{\"digest\":\"sha256:" + other + "\",\"browser_download_url\":\"" + base + tag + "/n-Portable.zip\"},"
+               "{\"digest\":\"" + dig + "\",\"browser_download_url\":\"" + base + tag + "/n-Setup.exe\"}],\"body\":\"a \\\"digest\\\" b\"}"; };
+    Release r;
+    CHECK(ParseRelease(rel("v1.9.2", "sha256:" + sha, files).c_str(), files, &r) && string(r.version) == "1.9.2" &&
+          string(r.sha256) == sha && string(r.url) == string(files) + "v1.9.2/n-Setup.exe");
+    CHECK(!ParseRelease(rel("v1.9.2", "sha256:" + sha, "https://evil.example/").c_str(), files, &r));
+    CHECK(!ParseRelease(rel("v1.9.2", "sha256:123", files).c_str(), files, &r));
+    CHECK(!ParseRelease(rel("nightly", "sha256:" + sha, files).c_str(), files, &r));
+    CHECK(!ParseRelease("{}", files, &r)); CHECK(!ParseRelease("", files, &r)); CHECK(!ParseRelease("<html>", files, &r));
     printf(bad ? "%d FAILED\n" : "core: all passed\n", bad);
     return bad != 0;
 }

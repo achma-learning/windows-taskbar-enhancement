@@ -30,13 +30,20 @@ On Windows 7 to 10, new icons may start in the `^` overflow: drag them onto the 
 
 Left-click opens NohBoard, and closes it again. The icon is green while it is open.
 
+**Always the latest NohBoard.** Once a day the icon looks at the
+[NohBoard releases](https://github.com/achma-learning/NohBoard-by-achma/releases/latest). A newer one
+is downloaded (about 50 MB), checked against the SHA-256 GitHub publishes, and installed while
+NohBoard is closed. Your NohBoard settings stay. To stop this, right-click the icon and untick
+*Always use the latest NohBoard*. While Laptop Jail locks GitHub, updates wait.
+
 The installer uses NohBoard's own `Setup.exe`, not the portable version:
 
 | | Setup (used here) | Portable |
 |---|---|---|
 | Program | `%LOCALAPPDATA%\Programs\NohBoard` | wherever you unzip it |
 | Settings | `%APPDATA%\NohBoard` | next to the program |
-| Updates, uninstall | yes, in Windows Settings | by hand |
+| Updates | by the icon | by hand |
+| Uninstall | Windows Settings | delete the folder |
 | Best for | your own PC | a USB stick |
 
 If the same or a newer NohBoard is already installed, it is left alone. To use a

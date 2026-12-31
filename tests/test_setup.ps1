@@ -49,6 +49,18 @@ Check 'click opens NohBoard' (WaitFor 40 { (Get-Process NohBoard -ErrorAction Si
 Start-Sleep 2; Click
 Check 'click again closes it' (WaitFor 15 { -not (Get-Process NohBoard -ErrorAction SilentlyContinue) })
 
+$nbKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{8E9B7D4A-3B42-4F55-9A1C-4A2F0E8B6C91}_is1'
+$latest = (Invoke-RestMethod 'https://api.github.com/repos/achma-learning/NohBoard-by-achma/releases/latest' -Headers @{ Authorization = "Bearer $env:GH_TOKEN" }).tag_name.TrimStart('v')
+Check "the packed NohBoard is the latest release ($latest)" ((Get-ItemProperty $nbKey).DisplayVersion -eq $latest)
+# pretend it is old, and spoil the program: the icon must notice and really replace it
+$good = (Get-FileHash $nb).Hash
+Set-ItemProperty $nbKey DisplayVersion '0.9.0'; Add-Content $nb 'old'
+Stop-Process $tray; $tray.WaitForExit()
+$tray = Start-Process "$dir\keyboard-tray.exe" -PassThru
+Check 'an old NohBoard is updated by itself' (WaitFor 150 { (Get-ItemProperty $nbKey).DisplayVersion -eq $latest })
+Check 'with the real program' (WaitFor 20 { try { (Get-FileHash $nb).Hash -eq $good } catch { $false } })
+Check 'and the download is cleaned up' (WaitFor 20 { -not (Test-Path "$env:APPDATA\AchmaTray\NohBoard-Setup.exe") })
+
 '--- changing it, with the kept copy'
 $own = "$dir\AchmaTaskbar-Setup.exe"
 Check 'exit code' ((RunSetup $own '/S /ICONS=ai,jail') -eq 0)

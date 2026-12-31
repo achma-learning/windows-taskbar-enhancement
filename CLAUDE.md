@@ -18,7 +18,9 @@
 - CI runs the setup silently, so look at the pages by hand after changing them.
 - New icon: source + `.rc`, `make-icons.py`, `build.sh`, `EachApp` + section + description in
   `setup.nsi`, `$all` in `tests/test_setup.ps1`, README table.
-- `src/keyboard-tray.cpp` only finds, starts and closes NohBoard; it never changes its files.
-- NohBoard is packed as its own Setup.exe, pinned by checksum in `installer/get-nohboard.sh`.
+- `src/keyboard-tray.cpp` changes NohBoard only by running its own setup, never while it is open.
+- NohBoard: always the latest release (user's wish). `installer/get-nohboard.sh` packs it at build
+  time; `keyboard-tray.cpp` updates it daily. Both check GitHub's SHA-256; never skip that. They rely
+  on the asset name `...-Setup.exe`, the tag `vX.Y.Z` and the Inno AppId of NohBoard-by-achma.
 - `tests/test_guard.ps1` and `tests/test_setup.ps1` change the real PC. CI only.
 - Release: bump versions (`installer/setup.nsi`, `src/*.rc`), then push a `v*` tag.

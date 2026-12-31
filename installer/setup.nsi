@@ -22,12 +22,12 @@ ManifestDPIAware true
 !include "StrFunc.nsh"
 ${StrStr}
 !define NAME "Achma Taskbar"
-!define VERSION "2.1.0"
+!define VERSION "2.2.0"
 !define SETUP "AchmaTaskbar-Setup.exe"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AchmaTaskbar"
 !define RUN   "Software\Microsoft\Windows\CurrentVersion\Run"
 !define TRAYKEY "Control Panel\NotifyIconSettings"
-!define NOHBOARD_VERSION "1.8.0"
+!include "..\build\deps\nohboard.nsh"   ; NOHBOARD_VERSION, from get-nohboard.sh
 !define NOHBOARD_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\{8E9B7D4A-3B42-4F55-9A1C-4A2F0E8B6C91}_is1"
 
 ; id, program, Run value name, window class, title. The one list of icons.
