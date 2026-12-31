@@ -39,15 +39,29 @@ Check 'the installer is kept for later' ((Get-FileHash "$dir\AchmaTaskbar-Setup.
 Check 'Modify button in Windows Settings' ((Get-ItemProperty $unKey).ModifyPath -like '*AchmaTaskbar-Setup.exe*' -and $null -eq (Get-ItemProperty $unKey).NoModify)
 
 '--- keyboard icon'
-Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string c,string t); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);'
+Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string c,string t); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h,int i);'
 $tray = Start-Process "$dir\keyboard-tray.exe" -PassThru
 Check 'runs' (WaitFor 10 { [W.U]::FindWindow('AchmaKeyboardTray.Main', [NullString]::Value) -ne 0 })
 $w = [W.U]::FindWindow('AchmaKeyboardTray.Main', [NullString]::Value)
 function Click { $null = [W.U]::PostMessage($w, 0x8001, [IntPtr]1, [IntPtr]0x202) }
 Click
 Check 'click opens NohBoard' (WaitFor 40 { (Get-Process NohBoard -ErrorAction SilentlyContinue).MainWindowHandle -gt 0 })
-Start-Sleep 2; Click
+function Top { ([W.U]::GetWindowLong((Get-Process NohBoard).MainWindowHandle, -20) -band 8) -ne 0 }
+function Menu($id) { $null = [W.U]::PostMessage($w, 0x111, [IntPtr]$id, [IntPtr]0) }
+function SavedTop { (Get-Content "$env:APPDATA\NohBoard\NohBoard.json" -Raw | ConvertFrom-Json).AlwaysOnTop }
+Start-Sleep 2
+Check 'not on top at first' (-not (Top))
+Menu 2
+Check 'always on top, at once' (WaitFor 5 { Top })
+Click
 Check 'click again closes it' (WaitFor 15 { -not (Get-Process NohBoard -ErrorAction SilentlyContinue) })
+Check 'always on top is saved for NohBoard' (WaitFor 8 { SavedTop })
+Check 'and its other settings are still there' ((Get-Content "$env:APPDATA\NohBoard\NohBoard.json" -Raw | ConvertFrom-Json).LoadedKeyboard)
+Start-Sleep 1; Click
+Check 'opens on top next time' (WaitFor 40 { (Get-Process NohBoard -ErrorAction SilentlyContinue).MainWindowHandle -gt 0 -and (Top) })
+Start-Sleep 2; Click; $null = WaitFor 15 { -not (Get-Process NohBoard -ErrorAction SilentlyContinue) }
+Menu 2
+Check 'can be switched off while closed' (WaitFor 8 { -not (SavedTop) })
 
 $nbKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{8E9B7D4A-3B42-4F55-9A1C-4A2F0E8B6C91}_is1'
 $latest = (Invoke-RestMethod 'https://api.github.com/repos/achma-learning/NohBoard-by-achma/releases/latest' -Headers @{ Authorization = "Bearer $env:GH_TOKEN" }).tag_name.TrimStart('v')

@@ -19,7 +19,7 @@ stay visible and which wait under the `^` arrow.
 |---|---|---|
 | **Prayer Spine** | Moroccan prayer times, weather, reminders | |
 | **AI Hub** | AI assistants, with a Google AI submenu | Ctrl+Alt+A |
-| **Google Hub** | Google AI, Workspace and everyday Google apps | Ctrl+Alt+G |
+| **Google Hub** | 68 Google apps with their own icons: AI, Workspace, everyday, YouTube and Play | Ctrl+Alt+G |
 | **Keyboard** | Opens and closes [NohBoard](https://github.com/achma-learning/NohBoard-by-achma), which shows the keys you press | |
 | **Laptop Jail** | Locks distracting sites for a time you choose | |
 | **Faraday Cage** | Blocks incoming, or all, connections | |
@@ -29,6 +29,9 @@ On Windows 7 to 10, new icons may start in the `^` overflow: drag them onto the 
 ## Keyboard
 
 Left-click opens NohBoard, and closes it again. The icon is green while it is open.
+
+Right-click → *Always on top* keeps NohBoard above other windows. It is the same setting as in
+NohBoard's own menu.
 
 **Always the latest NohBoard.** Once a day the icon looks at the
 [NohBoard releases](https://github.com/achma-learning/NohBoard-by-achma/releases/latest). A newer one
@@ -120,8 +123,9 @@ sudo apt install g++-mingw-w64-i686 nsis
 To add a site to a hub, edit `src/catalog-ai.h` or `src/catalog-google.h`.
 Settings are plain text files in `%APPDATA%\AchmaTray`.
 
-The Google Hub icon is [Google_Favicon_2025.svg](https://commons.wikimedia.org/wiki/File:Google_Favicon_2025.svg)
-from Wikimedia Commons. It is a trademark of Google; this project is not
+The product icons in Google Hub come from [about.google/products](https://about.google/products/) and the
+apps' own pages (`src/make-google-icons.py` lists each source). The Google Hub icon is [Google_Favicon_2025.svg](https://commons.wikimedia.org/wiki/File:Google_Favicon_2025.svg)
+from Wikimedia Commons. All of these are trademarks of Google; this project is not
 affiliated with Google.
 
 The installer contains the NohBoard installer, unchanged. NohBoard is GPL-2.0;

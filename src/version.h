@@ -1,4 +1,4 @@
-/* version.h — reading a GitHub "latest release" answer. No Windows calls: unit tested. */
+/* version.h — reading a GitHub "latest release" answer and NohBoard's settings. No Windows calls: unit tested. */
 #pragma once
 #include <stdlib.h>
 #include <string.h>
@@ -57,4 +57,20 @@ static inline bool ParseRelease(const char *json, const char *files, Release *r)
         return true;
     }
     return false;
+}
+
+/* Where the true/false of "key" starts in NohBoard's settings, or NULL. */
+static inline const char *JsonBool(const char *json, const char *key, bool *value) {
+    size_t n = strlen(key);
+    for (const char *p = json; (p = strstr(p, key)) != NULL; p += n) {
+        if (p == json || p[-1] != '"' || p[n] != '"') continue;
+        const char *q = p + n + 1;
+        q += strspn(q, " \t\r\n");
+        if (*q != ':') continue;
+        q++;
+        q += strspn(q, " \t\r\n");
+        if (!strncmp(q, "true", 4)) { *value = true; return q; }
+        if (!strncmp(q, "false", 5)) { *value = false; return q; }
+    }
+    return NULL;
 }

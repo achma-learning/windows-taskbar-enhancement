@@ -28,7 +28,7 @@
 #define NEXT_CHECK  (24 * 3600000ull)
 #define RETRY       3600000ull
 
-enum { ID_TOGGLE = 1, ID_FIND, ID_GET, ID_KEEP, ID_AUTOSTART, ID_EXIT };
+enum { ID_TOGGLE = 1, ID_TOPMOST, ID_FIND, ID_GET, ID_KEEP, ID_AUTOSTART, ID_EXIT };
 enum { R_LATEST, R_UPDATED, R_WAITING, R_OFFLINE, R_BAD, R_FAILED };
 
 static struct {
@@ -43,6 +43,8 @@ static struct {
     BOOL busy, asked;       /* the update thread runs; the user asked for it */
     volatile LONG installing;
     BOOL openAfter;
+    int top;                /* always on top, to be saved: -1 nothing, 0, 1 */
+    BOOL topApplied;        /* the open window has it already */
     wchar_t version[32];    /* written by the thread, read after WM_DONE */
 } G;
 
@@ -104,6 +106,110 @@ static BOOL CALLBACK CloseProc(HWND w, LPARAM lp) {
         for (int i = 0; i < p->n; i++)
             if (p->id[i] == id && PostMessageW(w, WM_CLOSE, 0, 0)) p->closed++;
     return TRUE;
+}
+
+/* ── always on top ───────────────────────────────────────────────────
+   NohBoard has this setting too (its AlwaysOnTop) and saves it when it closes.
+   So: change the open window at once, and write the setting once it has closed.
+   A change made in NohBoard's own menu meanwhile wins, being the last one. */
+
+static BOOL CALLBACK FindProc(HWND w, LPARAM lp) {
+    HWND *out = (HWND *)lp;
+    DWORD id = 0;
+    GetWindowThreadProcessId(w, &id);
+    if (!IsWindowVisible(w) || GetWindow(w, GW_OWNER)) return TRUE;
+    Pids p = Running();
+    for (int i = 0; i < p.n; i++) if (p.id[i] == id) { *out = w; return FALSE; }
+    return TRUE;
+}
+
+static HWND NohBoardWindow(void) {
+    HWND w = NULL;
+    if (Running().n) EnumWindows(FindProc, (LPARAM)&w);
+    return w;
+}
+
+static BOOL IsTop(HWND w) { return (GetWindowLongW(w, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0; }
+
+/* The same rule as NohBoard: next to the program if portable, else %APPDATA%. */
+static BOOL SettingsFile(wchar_t *out) {
+    wchar_t exe[MAX_PATH], mark[MAX_PATH];
+    if (!FindNohBoard(exe)) return FALSE;
+    *wcsrchr(exe, L'\\') = 0;
+    _snwprintf(out, MAX_PATH, L"%ls\\NohBoard.json", exe); out[MAX_PATH - 1] = 0;
+    _snwprintf(mark, MAX_PATH, L"%ls\\portable.txt", exe); mark[MAX_PATH - 1] = 0;
+    if (IsFile(mark) || IsFile(out)) return IsFile(out);
+    wchar_t base[MAX_PATH];
+    if (FAILED(SHGetFolderPathW(NULL, CSIDL_APPDATA, NULL, 0, base))) return FALSE;
+    _snwprintf(out, MAX_PATH, L"%ls\\NohBoard\\NohBoard.json", base); out[MAX_PATH - 1] = 0;
+    return IsFile(out);
+}
+
+static char *ReadSmall(const wchar_t *file) {
+    HANDLE h = CreateFileW(file, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+    if (h == INVALID_HANDLE_VALUE) return NULL;
+    DWORD size = GetFileSize(h, NULL), got = 0;
+    char *b = size < (1u << 20) ? (char *)malloc(size + 1) : NULL;
+    if (b && (!ReadFile(h, b, size, &got, NULL) || got != size)) { free(b); b = NULL; }
+    if (b) b[size] = 0;
+    CloseHandle(h);
+    return b;
+}
+
+/* FALSE = not possible yet (NohBoard has never saved its settings) */
+static BOOL SaveTop(BOOL on) {
+    wchar_t file[MAX_PATH], tmp[MAX_PATH + 8];
+    if (!SettingsFile(file)) return FALSE;
+    char *json = ReadSmall(file);
+    if (!json) return FALSE;
+    bool now = false, ok = false;
+    const char *at = JsonBool(json, "AlwaysOnTop", &now);
+    if (at && now == !!on) ok = true;
+    else if (at) {
+        _snwprintf(tmp, ARRAYSIZE(tmp), L"%ls.new", file); tmp[ARRAYSIZE(tmp) - 1] = 0;
+        HANDLE h = CreateFileW(tmp, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (h != INVALID_HANDLE_VALUE) {
+            const char *v = on ? "true" : "false", *rest = at + (now ? 4 : 5);
+            DWORD a = (DWORD)(at - json), b = (DWORD)strlen(v), c = (DWORD)strlen(rest), w1 = 0, w2 = 0, w3 = 0;
+            ok = WriteFile(h, json, a, &w1, NULL) && WriteFile(h, v, b, &w2, NULL) && WriteFile(h, rest, c, &w3, NULL)
+                 && w1 == a && w2 == b && w3 == c;
+            CloseHandle(h);
+            ok = ok && MoveFileExW(tmp, file, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+            if (!ok) DeleteFileW(tmp);
+        }
+    }
+    free(json);
+    return ok;
+}
+
+static void SetPending(int v) {
+    if (G.top != v) { G.top = v; G.ini.SetInt(L"nohboard", L"top_pending", v); }
+}
+
+static BOOL TopWanted(void) {
+    HWND w = NohBoardWindow();
+    if (w && (G.top < 0 || G.topApplied)) return IsTop(w);
+    if (G.top >= 0) return G.top;
+    wchar_t file[MAX_PATH];
+    char *json = SettingsFile(file) ? ReadSmall(file) : NULL;
+    bool v = false;
+    if (json) { JsonBool(json, "AlwaysOnTop", &v); free(json); }
+    return v;
+}
+
+/* Called every 2 s, after a change, and before NohBoard is opened. */
+static void SyncTop(void) {
+    if (G.top < 0) return;
+    if (!Running().n) {
+        G.topApplied = FALSE;
+        if (SaveTop(G.top)) SetPending(-1);
+        return;
+    }
+    HWND w = NohBoardWindow();
+    if (!w) return;
+    if (G.topApplied) { SetPending(IsTop(w)); return; }
+    SetWindowPos(w, G.top ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    G.topApplied = IsTop(w) == G.top;
 }
 
 /* ── the latest release ────────────────────────────────────────────── */
@@ -262,6 +368,7 @@ static void Tick(void) {
     ULONGLONG now = GetTickCount64();
     if (wasOpen && !open && G.due < now + FIRST_CHECK) G.due = now + FIRST_CHECK;
     wasOpen = open;
+    SyncTop();
     if (!open && !G.busy && now >= G.due && KeepLatest()) {
         /* removed on purpose? then only the menu brings it back */
         if (FindNohBoard(exe) && CanUpdate()) StartUpdate(FALSE);
@@ -315,6 +422,7 @@ static void Toggle(void) {
     if (p.n) { EnumWindows(CloseProc, (LPARAM)&p); return; }   /* no window yet: still starting */
     wchar_t exe[MAX_PATH], dir[MAX_PATH];
     if (!FindNohBoard(exe)) { ShowMenu(); return; }
+    SyncTop();
     wcopy(dir, MAX_PATH, exe);
     *wcsrchr(dir, L'\\') = 0;
     if ((INT_PTR)ShellExecuteW(NULL, L"open", exe, NULL, dir, SW_SHOWNORMAL) <= 32)
@@ -335,6 +443,8 @@ static void Choose(void) {
     if (!Running().n) Toggle();
 }
 
+static void Command(UINT cmd);
+
 static void ShowMenu(void) {
     if (G.menuOpen) return;
     G.menuOpen = TRUE;
@@ -344,6 +454,8 @@ static void ShowMenu(void) {
     if (on || have) {
         AppendMenuW(m, MF_STRING, ID_TOGGLE, on ? L"Close NohBoard" : L"Open NohBoard");
         SetMenuDefaultItem(m, ID_TOGGLE, FALSE);
+        AppendMenuW(m, MF_STRING | (TopWanted() ? MF_CHECKED : 0), ID_TOPMOST, L"Always on top");
+        AppendMenuW(m, MF_SEPARATOR, 0, NULL);
     } else {
         AppendMenuW(m, MF_STRING | MF_GRAYED, 0, L"NohBoard is not installed");
     }
@@ -361,8 +473,13 @@ static void ShowMenu(void) {
     PostMessageW(G.main, WM_NULL, 0, 0);
     DestroyMenu(m);
     G.menuOpen = FALSE;
+    Command(cmd);
+}
+
+static void Command(UINT cmd) {
     switch (cmd) {
     case ID_TOGGLE:    G.lastToggle = 0; Toggle(); break;
+    case ID_TOPMOST:   { BOOL on = !TopWanted(); G.topApplied = FALSE; SetPending(on); SyncTop(); break; }
     case ID_FIND:      Choose(); break;
     case ID_GET:       StartUpdate(TRUE); break;
     case ID_KEEP:      G.ini.SetInt(L"nohboard", L"keep_latest", !KeepLatest()); G.due = 0; break;
@@ -379,6 +496,7 @@ static LRESULT CALLBACK MainProc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         else if (LOWORD(lp) == WM_RBUTTONUP) ShowMenu();
         return 0;
     case WM_POKE: ShowMenu(); return 0;
+    case WM_COMMAND: Command(LOWORD(wp)); return 0;
     case WM_TIMER: Tick(); return 0;
     case WM_DONE: Done((int)wp); return 0;
     case WM_DESTROY: TrayRemove(h, TRAY_ID); PostQuitMessage(0); return 0;
@@ -393,6 +511,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int) {
     GdiplusStartup(&gdip, &gsi, NULL);
     G.ini.Open(L"keyboard-tray.ini");
     G.shown = -1;
+    G.top = G.ini.GetInt(L"nohboard", L"top_pending", -1);
     WNDCLASSEXW wc = { sizeof wc };
     wc.hInstance = inst; wc.lpfnWndProc = MainProc; wc.lpszClassName = WND_CLASS;
     wc.hIcon = (HICON)LoadImageW(inst, MAKEINTRESOURCEW(IDI_APP), IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), 0);

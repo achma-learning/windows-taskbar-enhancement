@@ -2,12 +2,13 @@
 #include "resource.h"
 
 IDI_APP   ICON    "icons/ai-hub-tray.ico"
+IDR_GICONS RCDATA "icons/google-apps.png"
 IDR_PAGE  RCDATA  "../pages/ai-hub.html"
 1         24      "app.manifest"   /* RT_MANIFEST, CREATEPROCESS_MANIFEST_RESOURCE_ID */
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION     2,2,0,0
-PRODUCTVERSION  2,2,0,0
+FILEVERSION     2,3,0,0
+PRODUCTVERSION  2,3,0,0
 FILEOS          VOS_NT_WINDOWS32
 FILETYPE        VFT_APP
 BEGIN
@@ -17,11 +18,11 @@ BEGIN
     BEGIN
       VALUE "CompanyName",      "achma-learning"
       VALUE "FileDescription",  "AI Hub - quick launcher for AI chatbots in the tray"
-      VALUE "FileVersion",      "2.2.0"
+      VALUE "FileVersion",      "2.3.0"
       VALUE "InternalName",     "ai-hub-tray"
       VALUE "OriginalFilename", "ai-hub-tray.exe"
       VALUE "ProductName",      "Achma Taskbar"
-      VALUE "ProductVersion",   "2.2.0"
+      VALUE "ProductVersion",   "2.3.0"
     END
   END
   BLOCK "VarFileInfo"

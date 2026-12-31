@@ -42,6 +42,11 @@ int main() {
     CHECK(!ParseRelease(rel("v1.9.2", "sha256:123", files).c_str(), files, &r));
     CHECK(!ParseRelease(rel("nightly", "sha256:" + sha, files).c_str(), files, &r));
     CHECK(!ParseRelease("{}", files, &r)); CHECK(!ParseRelease("", files, &r)); CHECK(!ParseRelease("<html>", files, &r));
+    bool v = false; const char *nb = "{\r\n  \"AlwaysOnTop\": true,\r\n  \"X\":1}";
+    CHECK(JsonBool(nb, "AlwaysOnTop", &v) == strstr(nb, "true") && v);
+    CHECK(JsonBool("{\"AlwaysOnTop\":false}", "AlwaysOnTop", &v) && !v);
+    CHECK(!JsonBool("{\"NotAlwaysOnTop\":true}", "AlwaysOnTop", &v)); CHECK(!JsonBool("{\"AlwaysOnTop\":1}", "AlwaysOnTop", &v));
+    CHECK(!JsonBool("AlwaysOnTop", "AlwaysOnTop", &v));
     printf(bad ? "%d FAILED\n" : "core: all passed\n", bad);
     return bad != 0;
 }

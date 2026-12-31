@@ -18,6 +18,8 @@
 - CI runs the setup silently, so look at the pages by hand after changing them.
 - New icon: source + `.rc`, `make-icons.py`, `build.sh`, `EachApp` + section + description in
   `setup.nsi`, `$all` in `tests/test_setup.ps1`, README table.
+- Google product icons: `src/make-google-icons.py` makes `icons/google-apps.png` and `google-icons.h`,
+  matched to a catalogue entry by id; both hubs use them. No icon = coloured letter tile.
 - `src/keyboard-tray.cpp` changes NohBoard only by running its own setup, never while it is open.
 - NohBoard: always the latest release (user's wish). `installer/get-nohboard.sh` packs it at build
   time; `keyboard-tray.cpp` updates it daily. Both check GitHub's SHA-256; never skip that. They rely

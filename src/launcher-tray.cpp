@@ -38,9 +38,11 @@ struct Builtin { const wchar_t *id, *name, *provider, *group, *url, *app; COLORR
 #include "catalog-ai.h"
 #endif
 struct Service { wchar_t id[32], name[64], provider[48], url[512]; const wchar_t *group, *app; COLORREF color; BOOL fav; };
+#include "google-icons.h"
 static const int NBUILTIN = (int)(sizeof BUILTIN / sizeof BUILTIN[0]);
 
-#define MAX_SERVICES 64
+#define MAX_SERVICES 128
+#define LIST_CAP 4096        /* favourites, as text */
 static Service g_svc[MAX_SERVICES];
 static int g_nsvc;
 static HBITMAP g_bmp[MAX_SERVICES];
@@ -76,7 +78,7 @@ static int FindService(const wchar_t *id) {
 
 static BOOL InList(const wchar_t *list, const wchar_t *id) {
     wchar_t pat[40]; _snwprintf(pat, 40, L",%ls,", id); pat[39] = 0;
-    wchar_t wrapped[1100]; _snwprintf(wrapped, 1100, L",%ls,", list); wrapped[1099] = 0;
+    wchar_t wrapped[LIST_CAP + 4]; _snwprintf(wrapped, LIST_CAP + 4, L",%ls,", list); wrapped[LIST_CAP + 3] = 0;
     return wcsstr(wrapped, pat) != NULL;
 }
 
@@ -87,15 +89,15 @@ static void MakeMenuBitmaps(void);
 static void LoadSettings(void) {
     Ini &I = G.ini;
     g_nsvc = 0;
-    wchar_t favs[1024];
-    I.GetStr(L"hub", L"favorites", L"\x01", favs, 1024);
+    wchar_t favs[LIST_CAP];
+    I.GetStr(L"hub", L"favorites", L"\x01", favs, LIST_CAP);
     BOOL haveFavs = favs[0] != 1;
     /* Entries added by an update are not in a favourites list saved before it.
        "known" says which entries that list was a choice about; the others keep
        their built-in default instead of silently counting as "not a favourite". */
-    wchar_t known[1024];
+    wchar_t known[LIST_CAP];
     I.GetStr(L"hub", L"known", L"chatgpt,claude,gemini,deepseek,perplexity,notebooklm,grok,kimi,mistral,"
-             L"qwen,aistudio,copilot,metaai,huggingchat,poe", known, 1024);
+             L"qwen,aistudio,copilot,metaai,huggingchat,poe", known, LIST_CAP);
     for (int i = 0; i < NBUILTIN && g_nsvc < MAX_SERVICES; i++) {
         Service &s = g_svc[g_nsvc++];
         wcopy(s.id, 32, BUILTIN[i].id); wcopy(s.name, 64, BUILTIN[i].name);
@@ -135,17 +137,17 @@ static void LoadSettings(void) {
 }
 
 static void SaveFavorites(void) {
-    wchar_t list[1024] = L"";
+    wchar_t list[LIST_CAP] = L"";
     for (int i = 0; i < g_nsvc; i++) {
         if (!g_svc[i].fav) continue;
-        if (wcslen(list) + wcslen(g_svc[i].id) + 2 >= 1024) break;
+        if (wcslen(list) + wcslen(g_svc[i].id) + 2 >= LIST_CAP) break;
         if (list[0]) wcscat(list, L",");
         wcscat(list, g_svc[i].id);
     }
     G.ini.SetStr(L"hub", L"favorites", list);
-    wchar_t known[1024] = L"";
+    wchar_t known[LIST_CAP] = L"";
     for (int i = 0; i < NBUILTIN; i++) {
-        if (wcslen(known) + wcslen(BUILTIN[i].id) + 2 >= 1024) break;
+        if (wcslen(known) + wcslen(BUILTIN[i].id) + 2 >= LIST_CAP) break;
         if (known[0]) wcscat(known, L",");
         wcscat(known, BUILTIN[i].id);
     }
@@ -230,8 +232,38 @@ static HBITMAP ToMenuBitmap(Bitmap &src, int size) {
     return h;
 }
 
-/* Brand-coloured tile with the assistant's initial — what the hub page shows. */
+/* Google's own product icons, one picture with a cell for each. */
+static Bitmap *GoogleIcons(void) {
+    static Bitmap *sheet;
+    if (sheet) return sheet;
+    HRSRC r = FindResourceW(G.inst, MAKEINTRESOURCEW(IDR_GICONS), MAKEINTRESOURCEW(10) /* RT_RCDATA */);
+    HGLOBAL g = r ? LoadResource(G.inst, r) : NULL;
+    DWORD n = r ? SizeofResource(G.inst, r) : 0;
+    HGLOBAL mem = g && n ? GlobalAlloc(GMEM_MOVEABLE, n) : NULL;
+    if (!mem) return NULL;
+    memcpy(GlobalLock(mem), LockResource(g), n);
+    GlobalUnlock(mem);
+    IStream *st = NULL;             /* stays open: GDI+ reads from it later */
+    if (FAILED(CreateStreamOnHGlobal(mem, TRUE, &st))) return NULL;
+    Bitmap *b = Bitmap::FromStream(st);
+    if (b && b->GetLastStatus() == Ok) sheet = b;
+    return sheet;
+}
+
+/* The product's icon, or a coloured tile with the initial, as on the hub page. */
 static HBITMAP ServiceBitmap(const Service &s, int size) {
+    for (const auto &gi : GICONS) {
+        Bitmap *sheet = wcscmp(gi.id, s.id) ? NULL : GoogleIcons();
+        if (!sheet) continue;
+        Bitmap b(size, size, PixelFormat32bppPARGB);
+        Graphics g(&b);
+        g.Clear(Color(0, 0, 0, 0));
+        g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
+        g.SetPixelOffsetMode(PixelOffsetModeHighQuality);
+        g.DrawImage(sheet, Rect(0, 0, size, size), gi.cell % GICON_COLS * GICON_CELL, gi.cell / GICON_COLS * GICON_CELL,
+                    GICON_CELL, GICON_CELL, UnitPixel);
+        return ToMenuBitmap(b, size);
+    }
     Bitmap b(size, size, PixelFormat32bppPARGB);
     Graphics g(&b);
     g.SetSmoothingMode(SmoothingModeAntiAlias);
@@ -255,7 +287,7 @@ static HBITMAP ServiceBitmap(const Service &s, int size) {
 static void MakeMenuBitmaps(void) {
     for (int i = 0; i < MAX_SERVICES; i++) if (g_bmp[i]) { DeleteObject(g_bmp[i]); g_bmp[i] = NULL; }
     int size = GetSystemMetrics(SM_CYMENUCHECK);
-    if (size < 13) size = 13;
+    if (size < S(20)) size = S(20);     /* logos need more room than ticks */
     for (int i = 0; i < g_nsvc; i++) g_bmp[i] = ServiceBitmap(g_svc[i], size);
 }
 
