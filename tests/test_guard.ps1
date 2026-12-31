@@ -25,7 +25,7 @@ $p = Start-Process $Setup '/S' -Wait -PassThru
 Check 'installer exit code' ($p.ExitCode -eq 0)
 Check 'service runs, starts at boot' ((Get-Service AchmaGuard).Status -eq 'Running' -and (Get-Service AchmaGuard).StartType -eq 'Automatic')
 $run = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-foreach ($n in 'AchmaPrayerTray','AchmaAIHubTray','AchmaGoogleHubTray','AchmaJailTray','AchmaCageTray') { Check "starts at login: $n" ($run.$n -like "*$dir*") }
+foreach ($n in 'AchmaPrayerTray','AchmaAIHubTray','AchmaGoogleHubTray','AchmaKeyboardTray','AchmaJailTray','AchmaCageTray') { Check "starts at login: $n" ($run.$n -like "*$dir*") }
 Check 'status' ((Send 'STATUS') -match '^OK jail=0 .*keys=2 .*cage=0')
 Check 'installing changed nothing' ((HostsHash) -eq $h0 -and (FirewallSame))
 $acl = (Get-Acl "$env:ProgramData\AchmaGuard").Access | Where-Object { $_.IdentityReference -match 'Users' -and $_.FileSystemRights -match 'Write|Modify|Full' }

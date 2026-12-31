@@ -20,7 +20,7 @@ FLAGS="-std=c++17 -Os -s -municode -static -static-libgcc -static-libstdc++
        -D_WIN32_WINNT=0x0601 -DWINVER=0x0601
        -Wl,--major-subsystem-version,6 -Wl,--minor-subsystem-version,1
        -Wl,--major-os-version,6 -Wl,--minor-os-version,1 -Wl,--nxcompat -Wl,--dynamicbase"
-LIBS="-lgdiplus -lwininet -lshlwapi -lcomctl32 -lshell32 -lole32 -loleaut32 -luuid -lgdi32 -luser32 -ladvapi32"
+LIBS="-lgdiplus -lwininet -lshlwapi -lcomctl32 -lshell32 -lole32 -loleaut32 -luuid -lgdi32 -luser32 -ladvapi32 -lcomdlg32"
 
 one() {     # name source flags...
     n=$1; s=$2; shift 2
@@ -37,6 +37,7 @@ one ai-hub-tray     launcher-tray -mwindows & pids="$pids $!"
 one google-hub-tray launcher-tray -mwindows -DGOOGLE_HUB & pids="$pids $!"
 one jail-tray       jail-tray     -mwindows & pids="$pids $!"
 one cage-tray       cage-tray     -mwindows & pids="$pids $!"
+one keyboard-tray keyboard-tray -mwindows & pids="$pids $!"
 one achma-guard     guard         -mconsole & pids="$pids $!"
 for p in $pids; do wait "$p"; done
-[ "${1:-}" != installer ] || makensis -V2 installer/setup.nsi
+[ "${1:-}" != installer ] || { sh installer/get-nohboard.sh && ${MAKENSIS:-makensis} -V2 installer/setup.nsi; }

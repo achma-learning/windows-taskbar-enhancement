@@ -30,11 +30,13 @@ jobs:
   test:
     needs: build
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: AchmaTaskbar, path: build }
+      - shell: pwsh
+        run: ./tests/test_setup.ps1
       - shell: pwsh
         run: ./tests/test_guard.ps1
   release:

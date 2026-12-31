@@ -108,6 +108,17 @@ def cage(n):
     return im.resize((n, n), Image.LANCZOS)
 
 
+def keyboard(n):
+    z, im, d = _tile(n, VERD)
+    d.rounded_rectangle([z * 0.14, z * 0.29, z * 0.86, z * 0.73], radius=z * 0.07, fill=VERD + (255,))
+    k = z * 0.09
+    for y, xs in ((0.36, (0.23, 0.38, 0.53, 0.68)), (0.57, (0.23, 0.68))):
+        for x in xs:
+            d.rectangle([x * z, y * z, x * z + k, y * z + k], fill=INK3 + (255,))
+    d.rectangle([z * 0.38, z * 0.57, z * 0.62, z * 0.57 + k], fill=INK3 + (255,))
+    return im.resize((n, n), Image.LANCZOS)
+
+
 def save(draw, name):
     imgs = [draw(n) for n in SIZES]
     path = os.path.join(HERE, "icons", name)
@@ -122,3 +133,4 @@ if __name__ == "__main__":
     save(google, "google-hub-tray.ico")
     save(jail, "jail-tray.ico")
     save(cage, "cage-tray.ico")
+    save(keyboard, "keyboard-tray.ico")

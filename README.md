@@ -6,18 +6,42 @@ start with Windows. This is the main repo for them; the first two came from
 versions remain.
 
 **Install:** download `AchmaTaskbar-Setup.exe` from
-[Releases](../../releases/latest) and run it. You choose which icons you want.
+[Releases](../../releases/latest) and run it. Tick the icons you want; everything
+they need is inside the file, so it also works offline.
 It is not code-signed, so SmartScreen may warn: *More info → Run anyway*.
+
+**Change your icons later:** Start menu → Achma Taskbar → **Choose icons** (or
+Windows Settings → Apps → Achma Taskbar → Modify). It opens with your current
+choices: tick to add, untick to remove. On Windows 11 you also choose which icons
+stay visible and which wait under the `^` arrow.
 
 | Icon | What it does | Shortcut |
 |---|---|---|
 | **Prayer Spine** | Moroccan prayer times, weather, reminders | |
 | **AI Hub** | AI assistants, with a Google AI submenu | Ctrl+Alt+A |
 | **Google Hub** | Google AI, Workspace and everyday Google apps | Ctrl+Alt+G |
+| **Keyboard** | Opens and closes [NohBoard](https://github.com/achma-learning/NohBoard-by-achma), which shows the keys you press | |
 | **Laptop Jail** | Locks distracting sites for a time you choose | |
 | **Faraday Cage** | Blocks incoming, or all, connections | |
 
-New icons may start in the `^` overflow: drag them onto the taskbar once.
+On Windows 7 to 10, new icons may start in the `^` overflow: drag them onto the taskbar once.
+
+## Keyboard
+
+Left-click opens NohBoard, and closes it again. The icon is green while it is open.
+
+The installer uses NohBoard's own `Setup.exe`, not the portable version:
+
+| | Setup (used here) | Portable |
+|---|---|---|
+| Program | `%LOCALAPPDATA%\Programs\NohBoard` | wherever you unzip it |
+| Settings | `%APPDATA%\NohBoard` | next to the program |
+| Updates, uninstall | yes, in Windows Settings | by hand |
+| Best for | your own PC | a USB stick |
+
+If the same or a newer NohBoard is already installed, it is left alone. To use a
+portable copy, right-click the icon → *Use another copy of NohBoard…*. NohBoard
+needs 64-bit Windows 10 or 11, and stays when Achma Taskbar is uninstalled.
 
 ## Laptop Jail
 
@@ -70,6 +94,15 @@ and Maghrib). Weather comes from Open-Meteo every 30 minutes, and from wttr.in
 when Open-Meteo does not answer. Those services receive the coordinates of the
 city you chose, nothing else.
 
+## Silent install
+
+```
+AchmaTaskbar-Setup.exe /S /ICONS=prayer,ai,google,keyboard,jail,cage
+```
+
+List only the icons you want; the others are removed. Without `/ICONS`, a new PC
+gets all of them and an update keeps the current ones.
+
 ## Build
 
 ```sh
@@ -83,3 +116,6 @@ Settings are plain text files in `%APPDATA%\AchmaTray`.
 The Google Hub icon is [Google_Favicon_2025.svg](https://commons.wikimedia.org/wiki/File:Google_Favicon_2025.svg)
 from Wikimedia Commons. It is a trademark of Google; this project is not
 affiliated with Google.
+
+The installer contains the NohBoard installer, unchanged. NohBoard is GPL-2.0;
+its source is at [NohBoard-by-achma](https://github.com/achma-learning/NohBoard-by-achma).

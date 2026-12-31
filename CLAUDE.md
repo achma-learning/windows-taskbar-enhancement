@@ -9,5 +9,8 @@
   disk before changing it; hosts must be restored byte for byte.
 - Registry Run names and window class names are used by the installer: change both or neither.
 - `prayTimes()` in `pages/start-dock.html` and `namespace pt` must agree: `sh tests/check_times.sh`.
-- `tests/test_guard.ps1` changes the real hosts file and firewall. CI only.
+- `installer/setup.nsi` is for new installs and for changing one; `EachApp` is the one list of icons.
+  Do not name an NSIS macro parameter like a define (`run`, `do`): names ignore case.
+- NohBoard is packed as its own Setup.exe, pinned by checksum in `installer/get-nohboard.sh`.
+- `tests/test_guard.ps1` and `tests/test_setup.ps1` change the real PC. CI only.
 - Release: bump versions (`installer/setup.nsi`, `src/*.rc`), then push a `v*` tag.
